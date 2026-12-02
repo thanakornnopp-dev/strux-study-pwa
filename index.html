@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111419" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="STRUX" />
+  <title>STRUX — Study & Schedule Command</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: oklch(0.14 0.015 255);
+      --bg-surface: oklch(0.19 0.016 255);
+      --bg-elevated: oklch(0.24 0.018 255);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #F4F5F7;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6B7280;
+      --amber: oklch(0.76 0.16 65);
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --steel: #38BDF8;
+      --steel-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --coral: #F43F5E;
+      --coral-soft: rgba(244, 63, 94, 0.15);
+      --r-outer: 18px;
+      --r-inner: 10px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0B0D11;
+      color: var(--text-primary);
+      font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(17, 20, 25, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; }
+    .brand-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--amber);
+      letter-spacing: 0.08em;
+    }
+    .topbar-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 100ms ease-out, background 150ms ease-out;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn .dot {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    /* Main content */
+    main {
+      flex: 1;
+      padding: 16px 16px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-outer);
+      padding: 16px;
+    }
+    .card-hero {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.12), rgba(56, 189, 248, 0.06) 55%, var(--bg-surface));
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .badge-amber { background: var(--amber-soft); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.25); }
+    .badge-steel { background: var(--steel-soft); color: var(--steel); border: 1px solid rgba(56, 189, 248, 0.25); }
+    .badge-emerald { background: var(--emerald-soft); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.25); }
+    .badge-coral { background: var(--coral-soft); color: #FB7185; border: 1px solid rgba(244, 63, 94, 0.25); }
+
+    .btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--r-inner);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 90ms ease-out, filter 140ms ease-out;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #111419;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-danger { background: var(--coral-soft); color: #FB7185; border-color: rgba(244, 63, 94, 0.25); }
+
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .item-row {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--r-inner);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .item-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .item-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .item-meta { font-size: 12px; color: var(--text-secondary); display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Day Pills */
+    .day-pills {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .day-pill {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .day-pill.active {
+      background: var(--amber);
+      color: #111419;
+      border-color: transparent;
+    }
+    .day-pill.today-ring:not(.active) {
+      border-color: var(--steel);
+      color: var(--steel);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #F59E0B, #38BDF8);
+      transition: width 200ms ease-out;
+    }
+
+    /* Checkboxes */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      min-height: 42px;
+    }
+    .check-row input { width: 18px; height: 18px; accent-color: #F59E0B; cursor: pointer; }
+    .check-row.done span { text-decoration: line-through; color: var(--text-muted); }
+
+    /* Focus Timer */
+    .timer-display {
+      font-family: 'Chakra Petch', 'JetBrains Mono', monospace;
+      font-size: 56px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+      margin: 12px 0;
+      color: var(--text-primary);
+    }
+    .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+
+    /* Forms & Modals */
+    .form-grid { display: flex; flex-direction: column; gap: 10px; }
+    .input, select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    dialog {
+      max-width: 440px;
+      width: calc(100% - 24px);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(17, 20, 25, 0.94);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      min-height: 52px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .nav-btn.active { color: #FBBF24; background: rgba(245, 158, 11, 0.08); }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 440px;
+      width: calc(100% - 32px);
+      background: #1C222B;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 12px;
+      padding: 12px 14px;
+      z-index: 50;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      display: none;
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+    .empty-note { color: var(--text-muted); font-size: 13px; text-align: center; padding: 14px 8px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icon.svg" alt="STRUX Logo" class="brand-logo" />
+        <div>
+          <div class="brand-title">STRUX</div>
+          <div class="brand-sub">ENG // COMMAND</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnMorningTest" title="ทดสอบแจ้งเตือนเช้านี้" aria-label="Morning Alert">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="dot" id="alertDot"></span>
+        </button>
+        <button class="icon-btn" id="btnSettings" title="ตั้งค่า & สำรองข้อมูล" aria-label="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="morningToast" class="toast" role="status"></div>
+
+    <main id="mainContent"></main>
+
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button class="nav-btn active" data-tab="today">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>วันนี้</span>
+      </button>
+      <button class="nav-btn" data-tab="schedule">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>ตารางเรียน</span>
+      </button>
+      <button class="nav-btn" data-tab="exams">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>สอบ & งาน</span>
+      </button>
+      <button class="nav-btn" data-tab="focus">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>โฟกัส</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Settings Dialog -->
+  <dialog id="settingsDialog">
+    <div class="section-head">
+      <span class="section-title">ตั้งค่า & แจ้งเตือนตอนเช้า</span>
+      <button class="btn btn-sm" id="closeSettings">ปิด</button>
+    </div>
+    <div class="form-grid">
+      <label style="font-size:13px; color:var(--text-secondary);">เวลาแจ้งเตือนทุกเช้า (Morning Brief)</label>
+      <input type="time" id="morningTimeInput" class="input mono" />
+      <button class="btn btn-primary" id="btnEnableNotif">เปิดสิทธิ์แจ้งเตือนบนอุปกรณ์</button>
+      <hr style="border:none; border-top:1px solid var(--border-subtle); width:100%;" />
+      <div class="row-2">
+        <button class="btn" id="btnExportJson">Export JSON</button>
+        <button class="btn btn-danger" id="btnResetDemo">รีเซ็ตข้อมูลตัวอย่าง</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
