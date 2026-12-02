@@ -1,4 +1,4 @@
-const CACHE_NAME = 'strux-v1';
+const CACHE_NAME = 'strux-v2';
 const ASSETS = ['./', './index.html', './core.js', './app.js', './icon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
