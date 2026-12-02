@@ -1,4 +1,4 @@
-const CACHE_NAME = 'strux-v4';
+const CACHE_NAME = 'strux-v5';
 const ASSETS = ['./', './index.html', './core.js', './app.js', './icon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
@@ -17,8 +17,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  // Network-first for HTML / navigation so updates appear immediately
-  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+  // Network-first for HTML and JS so updates appear immediately
+  if (
+    req.mode === 'navigate' ||
+    (req.headers.get('accept') || '').includes('text/html') ||
+    req.url.endsWith('.js')
+  ) {
     event.respondWith(
       fetch(req)
         .then((res) => {

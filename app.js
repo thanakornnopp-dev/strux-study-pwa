@@ -64,7 +64,9 @@ let selectedDay = new Date().getDay();
 let timerSeconds = 25 * 60;
 let timerPresetMinutes = 25;
 let timerInterval = null;
-let selectedFocusSubject = state.exams[0]?.code + ' ' + state.exams[0]?.title || 'General Study';
+let selectedFocusSubject = state.exams[0]
+  ? `${state.exams[0].code} ${state.exams[0].title}`
+  : 'General Study';
 
 function loadState() {
   try {
@@ -551,6 +553,21 @@ document.getElementById('btnResetDemo').addEventListener('click', () => {
   saveState();
   settingsDialog.close();
   render();
+  showToast('STRUX', 'โหลดข้อมูลตัวอย่างเรียบร้อย');
+});
+document.getElementById('btnClearAll').addEventListener('click', () => {
+  state = {
+    morningTime: state.morningTime || '07:30',
+    lastNotifiedDate: '',
+    studyMinutes: {},
+    classes: [],
+    tasks: [],
+    exams: [],
+  };
+  saveState();
+  settingsDialog.close();
+  render();
+  showToast('STRUX', 'ล้างข้อมูลทั้งหมดเรียบร้อย พร้อมใส่ตารางของคุณเอง');
 });
 
 if ('serviceWorker' in navigator) {
